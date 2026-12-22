@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banc d'essai — Livres Interactifs (Sector Zero Press)</title>
+    <style>
+        /* ==================== TOKENS DE DESIGN (DARK ACADEMIA TECH) ==================== */
+        :root {
+            --void: #09090b;
+            --surface: #111114;
+            --surface-light: #18181d;
+            --surface-hover: #202027;
+            --border: #26262e;
+            --border-strong: #34343f;
+            --text: #e4e4e7;
+            --text-muted: #9ca3af;
+            --text-dim: #71717a;
+            --amber: #d4a373;
+            --amber-soft: #e6c29f;
+            --amber-bg: rgba(212, 163, 115, 0.12);
+            --cyan: #67b7c4;
+            --cyan-bg: rgba(103, 183, 196, 0.12);
+            --danger: #e06c75;
+            --danger-bg: rgba(224, 108, 117, 0.12);
+            --success: #7ec699;
+            --font-serif: Georgia, "Times New Roman", serif;
+            --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            background-color: var(--void);
+            color: var(--text);
+            font-family: var(--font-sans);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        body {
+            background-image: radial-gradient(rgba(212, 163, 115, 0.045) 1px, transparent 0);
+            background-size: 28px 28px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Barres de défilement discrètes */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: var(--void); }
+        ::-webkit-scrollbar-thumb { background: #2d2d36; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--amber); }
+
+        /* ==================== EN-TÊTE MINIMALISTE ==================== */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(9, 9, 11, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 0.7rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            min-width: 0;
+        }
+
+        .brand-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--amber);
+            box-shadow: 0 0 12px rgba(212, 163, 115, 0.75);
+            flex-shrink: 0;
+            animation: pulse 2.4s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.55; transform: scale(0.9); }
+        }
+
+        .brand-text {
+            min-width: 0;
+        }
+
+        .brand-title {
+            font-family: var(--font-serif);
+            font-size: 1.05rem;
+            letter-spacing: 0.04em;
+            color: #f4f4f5;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand-sub {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .header-stats {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.7rem;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .pill strong {
+            color: var(--amber-soft);
+            font-weight: 600;
+        }
+
+        .pill-cyan strong {
+            color: var(--cyan);
+        }
+
+        /* ==================== BOUTONS ==================== */
+        button, .btn {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text);
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 0.48rem 0.8rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
+            white-space: nowrap;
+        }
+
+        button:hover, .btn:hover {
+            background: var(--surface-hover);
+            border-color: var(--border-strong);
+            color: #fff;
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .btn-amber {
+            background: var(--amber-bg);
+            border-color: rgba(212, 163, 115, 0.45);
+            color: var(--amber-soft);
+        }
+
+        .btn-amber:hover {
+            background: rgba(212, 163, 115, 0.22);
+            border-color: var(--amber);
+            color: #fff;
+        }
+
+        .btn-cyan {
+            background: var(--cyan-bg);
+            border-color: rgba(103, 183, 196, 0.4);
+            color: var(--cyan);
+        }
+
+        .btn-cyan:hover {
+            background: rgba(103, 183, 196, 0.22);
+            border-color: var(--cyan);
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: transparent;
+            border-color: rgba(224, 108, 117, 0.35);
+            color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-bg);
+            border-color: var(--danger);
+        }
+
+        .btn-active {
+            background: var(--amber-bg);
+            border-color: var(--amber);
+            color: var(--amber-soft);
+        }
+
+        /* ==================== MISE EN PAGE PRINCIPALE ==================== */
+        .workspace {
+            flex: 1;
+            display: flex;
+            min-height: 0;
+            position: relative;
+        }
+
+        .stage-column {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+            gap: 0.9rem;
+        }
+
+        /* ==================== BARRE DE CHARGEMENT ==================== */
+        .loader-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 0.85rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .loader-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .dropzone {
+            flex: 1;
+            min-width: 220px;
+            border: 1px dashed var(--border-strong);
+            border-radius: var(--radius-sm);
+            padding: 0.55rem 0.9rem;
+            background: rgba(9, 9, 11, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .dropzone:hover, .dropzone.dragover {
+            border-color: var(--amber);
+            background: var(--amber-bg);
+        }
+
+        .dropzone-label {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .url-group {
+            flex: 1.2;
+            min-width: 230px;
+            display: flex;
+            gap: 0.45rem;
+        }
+
+        input[type="text"], input[type="url"], textarea, select {
+            width: 100%;
+            background: var(--void);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 0.5rem 0.75rem;
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus, input[type="url"]:focus, textarea:focus, select:focus {
+            border-color: var(--amber);
+        }
+
+        /* ==================== BARRE DE CONTRÔLE AFFICHAGE ==================== */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 0.55rem 0.85rem;
+        }
+
+        .toolbar-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .source-badge {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--cyan);
+            background: var(--cyan-bg);
+            border: 1px solid rgba(103, 183, 196, 0.3);
+            border-radius: 999px;
+            padding: 0.22rem 0.65rem;
+            max-width: 260px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* ==================== ZONE D'APERÇU (IFRAME) ==================== */
+        .preview-shell {
+            flex: 1;
+            min-height: 540px;
+            background: #060608;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            overflow: auto;
+            position: relative;
+        }
+
+        .preview-shell.is-fullscreen {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            border-radius: 0;
+            border: none;
+            padding: 0.75rem;
+            background: #050507;
+        }
+
+        .fullscreen-exit-bar {
+            display: none;
+            width: 100%;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.6rem;
+            padding: 0.45rem 0.85rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .preview-shell.is-fullscreen .fullscreen-exit-bar {
+            display: flex;
+        }
+
+        .device-frame {
+            width: 100%;
+            height: 100%;
+            min-height: 500px;
+            background: #0c0c10;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .device-frame.tablet {
+            width: 768px;
+            max-width: 100%;
+        }
+
+        .device-frame.mobile {
+            width: 375px;
+            max-width: 100%;
+            border-radius: 24px;
+            border-width: 6px;
+            border-color: #1f1f26;
+        }
+
+        iframe#book-frame {
+            width: 100%;
+            height: 100%;
+            min-height: 498px;
+            flex: 1;
+            border: none;
+            background: #09090b;
+        }
+
+        .empty-preview {
+            position: absolute;
+            inset: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 0.85rem;
+            padding: 1.5rem;
+            pointer-events: auto;
+        }
+
+        .empty-preview.hidden {
+            display: none;
+        }
+
+        .empty-preview h2 {
+            font-family: var(--font-serif);
+            font-weight: 400;
+            font-size: 1.65rem;
+            color: var(--amber-soft);
+        }
+
+        .empty-preview p {
+            max-width: 460px;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            line-height: 1.6;
+        }
+
+        /* ==================== PANNEAU LATÉRAL BÊTA-TEST ==================== */
+        .qa-panel {
+            width: 360px;
+            max-width: 92vw;
+            background: var(--surface);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            transition: width 0.25s ease, opacity 0.2s ease, transform 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        .qa-panel.collapsed {
+            width: 0;
+            border-left: none;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .qa-header {
+            padding: 0.9rem 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(9, 9, 11, 0.45);
+        }
+
+        .qa-header h3 {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--amber-soft);
+        }
+
+        .qa-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .qa-section-title {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--cyan);
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Checklist */
+        .checklist {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+            padding: 0.55rem 0.65rem;
+            border-radius: var(--radius-sm);
+            background: rgba(9, 9, 11, 0.55);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .check-item:hover {
+            border-color: var(--border-strong);
+        }
+
+        .check-item.checked {
+            border-color: rgba(126, 198, 153, 0.45);
+            background: rgba(126, 198, 153, 0.06);
+        }
+
+        .check-item input[type="checkbox"] {
+            margin-top: 0.2rem;
+            accent-color: var(--amber);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .check-item-title {
+            font-size: 0.82rem;
+            color: var(--text);
+            font-weight: 500;
+            line-height: 1.3;
+        }
+
+        .check-item.checked .check-item-title {
+            color: var(--success);
+        }
+
+        .check-item-desc {
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            margin-top: 0.15rem;
+            line-height: 1.35;
+        }
+
+        /* Notes de bug */
+        .note-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            background: rgba(9, 9, 11, 0.5);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 0.7rem;
+        }
+
+        .note-form-row {
+            display: flex;
+            gap: 0.45rem;
+        }
+
+        .note-form-row select {
+            width: auto;
+            min-width: 118px;
+        }
+
+        .note-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 0.65rem;
+        }
+
+        .note-card {
+            background: rgba(9, 9, 11, 0.65);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 0.6rem 0.7rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .note-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-dim);
+        }
+
+        .tag-badge {
+            padding: 0.12rem 0.45rem;
+            border-radius: 4px;
+            font-size: 0.63rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border: 1px solid transparent;
+        }
+
+        .tag-Bug { background: rgba(224, 108, 117, 0.15); color: #f08d95; border-color: rgba(224, 108, 117, 0.35); }
+        .tag-Audio { background: rgba(103, 183, 196, 0.15); color: var(--cyan); border-color: rgba(103, 183, 196, 0.35); }
+        .tag-UIMobile { background: rgba(212, 163, 115, 0.15); color: var(--amber-soft); border-color: rgba(212, 163, 115, 0.35); }
+        .tag-Texte { background: rgba(167, 139, 250, 0.15); color: #c4b5fd; border-color: rgba(167, 139, 250, 0.35); }
+        .tag-Idee { background: rgba(126, 198, 153, 0.15); color: var(--success); border-color: rgba(126, 198, 153, 0.35); }
+
+        .note-text {
+            font-size: 0.8rem;
+            color: var(--text);
+            line-height: 1.45;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .note-delete {
+            background: transparent;
+            border: none;
+            color: var(--text-dim);
+            padding: 0.1rem 0.3rem;
+            font-size: 0.72rem;
+        }
+
+        .note-delete:hover {
+            color: var(--danger);
+            background: transparent;
+        }
+
+        .qa-footer {
+            padding: 0.85rem 1rem;
+            border-top: 1px solid var(--border);
+            background: rgba(9, 9, 11, 0.55);
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .qa-footer-row {
+            display: flex;
+            gap: 0.45rem;
+        }
+
+        .qa-footer-row button {
+            flex: 1;
+        }
+
+        /* ==================== MODALE CONFIRMATION ==================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-backdrop.hidden {
+            display: none;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 420px;
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-box h4 {
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            color: var(--amber-soft);
+        }
+
+        .modal-box p {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+
+        /* ==================== TOAST ==================== */
+        .toast {
+            position: fixed;
+            bottom: 1.25rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 90;
+            background: var(--surface-light);
+            border: 1px solid rgba(212, 163, 115, 0.55);
+            color: var(--amber-soft);
+            padding: 0.55rem 1rem;
+            border-radius: 999px;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-4px);
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 960px) {
+            .qa-panel {
+                position: fixed;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 55;
+                box-shadow: -20px 0 50px rgba(0, 0, 0, 0.8);
+            }
+            .qa-panel.collapsed {
+                transform: translateX(100%);
+                width: 360px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ==================== EN-TÊTE ==================== -->
+    <header class="app-header">
+        <div class="brand">
+            <span class="brand-dot" aria-hidden="true"></span>
+            <div class="brand-text">
+                <div class="brand-title">Banc d'essai — Livres Interactifs</div>
+                <div class="brand-sub">Sector Zero Press — Outil de bêta-test interne</div>
+            </div>
+        </div>
+
+        <div class="header-stats">
+            <span class="pill" title="Points de contrôle validés">
+                Checklist : <strong id="header-check-count">0/5</strong>
+            </span>
+            <span class="pill pill-cyan" title="Observations et bugs enregistrés">
+                Notes : <strong id="header-note-count">0</strong>
+            </span>
+            <button id="toggle-panel-btn" class="btn-amber" type="button" onclick="toggleQaPanel()">
+                Panneau QA
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== ESPACE DE TRAVAIL ==================== -->
+    <div class="workspace">
+        <!-- Colonne principale : chargeur + contrôles + iframe -->
+        <main class="stage-column">
+            <!-- Zone de chargement -->
+            <section class="loader-card" aria-label="Chargement du livre à tester">
+                <div class="loader-row">
+                    <label class="dropzone" id="dropzone" for="file-input" title="Glisser-déposer ou sélectionner un fichier HTML local">
+                        <span class="dropzone-label" id="dropzone-text">Déposer un fichier .html ou cliquer pour parcourir</span>
+                        <span class="btn" style="padding: 0.28rem 0.55rem; font-size: 0.68rem;">Parcourir</span>
+                        <input id="file-input" type="file" accept=".html,.htm" hidden>
+                    </label>
+
+                    <div class="url-group">
+                        <input id="url-input" type="text" placeholder="URL locale ou distante (ex. gen0_tome1.html, https://...)" aria-label="URL du livre HTML">
+                        <button class="btn-cyan" type="button" onclick="loadFromUrl()">Charger URL</button>
+                    </div>
+
+                    <button class="btn-amber" type="button" onclick="loadDemoScenario()">
+                        Charger un scénario de test intégré
+                    </button>
+                </div>
+            </section>
+
+            <!-- Barre de simulation d'affichage -->
+            <section class="toolbar" aria-label="Contrôles de simulation d'affichage">
+                <div class="toolbar-group">
+                    <button type="button" class="viewport-btn btn-active" data-mode="desktop" onclick="setViewport('desktop')">Bureau (100%)</button>
+                    <button type="button" class="viewport-btn" data-mode="tablet" onclick="setViewport('tablet')">Tablette (768px)</button>
+                    <button type="button" class="viewport-btn" data-mode="mobile" onclick="setViewport('mobile')">Mobile (375px)</button>
+                </div>
+
+                <span class="source-badge" id="active-source-badge" title="Source actuellement chargée">Aucune source</span>
+
+                <div class="toolbar-group">
+                    <button type="button" onclick="reloadPreview()" title="Recharger le contenu de l'iframe">Recharger</button>
+                    <button type="button" onclick="toggleFullscreen()" title="Afficher le lecteur en plein écran">Plein écran</button>
+                    <button type="button" class="btn-danger" onclick="openResetModal()" title="Effacer les données de test (localStorage)">Effacer localStorage</button>
+                </div>
+            </section>
+
+            <!-- Zone d'aperçu iframe sandboxée -->
+            <section class="preview-shell" id="preview-shell">
+                <div class="fullscreen-exit-bar">
+                    <span id="fullscreen-title">Mode plein écran — Banc d'essai Sector Zero Press</span>
+                    <button type="button" class="btn-amber" onclick="toggleFullscreen()">Quitter plein écran</button>
+                </div>
+
+                <div class="device-frame" id="device-frame">
+                    <iframe
+                        id="book-frame"
+                        title="Lecteur sandboxé du livre interactif"
+                        sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"
+                    ></iframe>
+                </div>
+
+                <div class="empty-preview" id="empty-preview">
+                    <h2>Prêt pour le bêta-test</h2>
+                    <p>Glissez-déposez un fanzine ou livre interactif <code>.html</code>, chargez une URL (comme <code>gen0_tome1.html</code> ou <code>bibliotheque_gen0.html</code>), ou lancez la démo intégrée pour vérifier l'ergonomie.</p>
+                    <button type="button" class="btn-amber" onclick="loadDemoScenario()">
+                        Charger : Gen 0 — Extrait Test : Terminal 00-A
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Panneau latéral de Bêta-Test & Checklist qualité -->
+        <aside class="qa-panel" id="qa-panel" aria-label="Panneau de bêta-test et checklist qualité">
+            <div class="qa-header">
+                <h3>Checklist &amp; Rapport QA</h3>
+                <button type="button" onclick="toggleQaPanel()" style="padding: 0.25rem 0.5rem;" title="Replier le panneau">✕</button>
+            </div>
+
+            <div class="qa-body">
+                <!-- Checklist qualité -->
+                <section>
+                    <div class="qa-section-title">
+                        <span>Checklist qualité</span>
+                        <span id="panel-check-progress">0/5</span>
+                    </div>
+                    <div class="checklist" id="checklist-container"></div>
+                </section>
+
+                <!-- Carnet de rapport de bug -->
+                <section>
+                    <div class="qa-section-title">
+                        <span>Bloc-notes de bugs</span>
+                        <span id="panel-note-count">0 note</span>
+                    </div>
+
+                    <form class="note-form" onsubmit="addNote(event)">
+                        <div class="note-form-row">
+                            <select id="note-tag" aria-label="Catégorie de la note">
+                                <option value="Bug">Bug</option>
+                                <option value="Audio">Audio</option>
+                                <option value="UI/Mobile">UI/Mobile</option>
+                                <option value="Texte">Texte</option>
+                                <option value="Idée">Idée</option>
+                            </select>
+                            <button type="submit" class="btn-amber" style="flex: 1;">+ Ajouter</button>
+                        </div>
+                        <textarea id="note-text" rows="3" placeholder="Décrire le bug, la ligne, l'audio ou l'idée..." required></textarea>
+                    </form>
+
+                    <div class="note-list" id="note-list"></div>
+                </section>
+            </div>
+
+            <!-- Export du rapport -->
+            <div class="qa-footer">
+                <div class="qa-footer-row">
+                    <button type="button" class="btn-cyan" onclick="copyReport()">Copier rapport</button>
+                    <button type="button" class="btn-amber" onclick="downloadReport('md')">Export .md</button>
+                    <button type="button" onclick="downloadReport('txt')">Export .txt</button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ==================== MODALE DE CONFIRMATION RESET ==================== -->
+    <div class="modal-backdrop hidden" id="reset-modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+        <div class="modal-box">
+            <h4 id="reset-modal-title">Effacer les données de test ?</h4>
+            <p>Cette action va supprimer la checklist, les notes de bêta-test enregistrées dans ce navigateur, et envoyer un signal de réinitialisation au scénario de démonstration chargé.</p>
+            <div class="modal-actions">
+                <button type="button" onclick="closeResetModal()">Annuler</button>
+                <button type="button" class="btn-danger" onclick="confirmResetStorage()">Tout effacer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        /* ==================== CONSTANTES & ÉTAT ==================== */
+        const STORAGE_KEYS = {
+            checklist: 'szp_qa_checklist_v1',
+            notes: 'szp_qa_notes_v1',
+            panelOpen: 'szp_qa_panel_open_v1'
+        };
+
+        const CHECKLIST_ITEMS = [
+            {
+                id: 'nav',
+                title: 'Navigation',
+                desc: 'Boutons Précédent/Suivant, liens internes et ancres / hash #/.'
+            },
+            {
+                id: 'ui',
+                title: 'Affichage & Lisibilité',
+                desc: 'Desktop (100%), Tablette (768px), Mobile (375px), contrastes.'
+            },
+            {
+                id: 'audio',
+                title: 'Audio',
+                desc: 'Déblocage au clic, Mute/Unmute, volume sans saturation.'
+            },
+            {
+                id: 'persistence',
+                title: 'Persistance (localStorage)',
+                desc: 'Indices, progression et choix sauvegardés après rechargement.'
+            },
+            {
+                id: 'story',
+                title: 'Scénario & Fautes',
+                desc: 'Cohérence des choix, embranchements, orthographe.'
+            }
+        ];
+
+        let state = {
+            sourceType: null, // 'srcdoc' | 'url' | 'demo'
+            sourceLabel: 'Aucune source',
+            sourceHtml: '',
+            sourceUrl: '',
+            checklist: loadJson(STORAGE_KEYS.checklist, {}),
+            notes: loadJson(STORAGE_KEYS.notes, []),
+            viewport: 'desktop'
+        };
+
+        /* ==================== MINI-SCÉNARIO DE TEST INTÉGRÉ ==================== */
+        const DEMO_SCENARIO_HTML = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gen 0 — Extrait Test : Terminal 00-A</title>
+<style>
+  :root {
+    --bg: #09090b; --card: #121217; --border: #272731;
+    --text: #e4e4e7; --muted: #a1a1aa; --amber: #d4a373; --cyan: #67b7c4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: Georgia, serif; line-height: 1.75;
+    padding: 2rem 1.25rem; max-width: 680px; margin: 0 auto;
+  }
+  .badge {
+    font-family: monospace; font-size: 0.72rem; letter-spacing: 0.16em;
+    color: var(--cyan); text-transform: uppercase; margin-bottom: 0.6rem;
+    display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
+  }
+  h1 { font-weight: 400; font-size: 1.9rem; color: #f4f4f5; margin-bottom: 0.4rem; }
+  .sub { font-style: italic; color: var(--amber); margin-bottom: 1.5rem; }
+  p { margin-bottom: 1.15rem; }
+  .panel {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.1rem 1.2rem; margin: 1.4rem 0;
+  }
+  .clue-btn, .choice-btn {
+    font-family: monospace; font-size: 0.78rem;
+    padding: 0.55rem 0.9rem; border-radius: 8px; cursor: pointer;
+    border: 1px solid rgba(212,163,115,0.45);
+    background: rgba(212,163,115,0.1); color: var(--amber);
+    margin: 0.25rem 0.35rem 0.25rem 0; transition: 0.2s;
+  }
+  .clue-btn:hover, .choice-btn:hover { background: rgba(212,163,115,0.22); }
+  .choice-btn.cyan {
+    border-color: rgba(103,183,196,0.45);
+    background: rgba(103,183,196,0.1); color: var(--cyan);
+  }
+  .log {
+    margin-top: 0.85rem; padding: 0.85rem; border-radius: 8px;
+    background: #08080a; border-left: 3px solid var(--cyan);
+    font-family: monospace; font-size: 0.78rem; color: #cbd5e1;
+    display: none; white-space: pre-wrap;
+  }
+  .log.open { display: block; }
+  .status {
+    font-family: monospace; font-size: 0.75rem; color: var(--muted);
+    margin-top: 0.75rem;
+  }
+</style>
+</head>
+<body>
+  <div class="badge">
+    <span>GEN 0 // SCÉNARIO DE DÉMONSTRATION</span>
+    <span id="clue-counter">Indices : 0/1</span>
+  </div>
+  <h1>Terminal 00-A</h1>
+  <div class="sub">Extrait Test — Vérification interactive du banc d'essai</div>
+
+  <p>Le néon de la cabine d'observation bat au rythme d'un cœur lent. Derrière la vitre, le terminal interne vient d'afficher une ligne qui n'a jamais été saisie au clavier : <code>00:00:00 — Vous avez oublié pourquoi vous avez commencé.</code></p>
+
+  <div class="panel">
+    <p style="font-family: monospace; font-size: 0.75rem; color: var(--cyan); margin-bottom: 0.6rem;">&gt; ARCHIVE BIOS DISPONIBLE</p>
+    <button class="clue-btn" id="btn-clue">Déplier l'indice #00-A</button>
+    <div class="log" id="clue-log">SOURCE : /dev/null
+HORODATAGE : 00:00:00.000
+NOTE : Cette ligne existait dans la mémoire morte avant l'installation du disque.</div>
+  </div>
+
+  <div class="panel">
+    <p style="font-family: monospace; font-size: 0.75rem; color: var(--amber); margin-bottom: 0.6rem;">&gt; CHOIX INTERACTIF</p>
+    <button class="choice-btn" id="choice-open">Ouvrir le sas</button>
+    <button class="choice-btn cyan" id="choice-log">Lire le journal fantôme</button>
+    <p class="status" id="choice-result">En attente de décision...</p>
+  </div>
+
+  <script>
+    const clueBtn = document.getElementById('btn-clue');
+    const clueLog = document.getElementById('clue-log');
+    const clueCounter = document.getElementById('clue-counter');
+    const choiceResult = document.getElementById('choice-result');
+    let clueFound = false;
+
+    clueBtn.addEventListener('click', () => {
+      clueLog.classList.toggle('open');
+      if (!clueFound) {
+        clueFound = true;
+        clueCounter.textContent = 'Indices : 1/1';
+      }
+    });
+
+    document.getElementById('choice-open').addEventListener('click', () => {
+      choiceResult.textContent = 'Décision enregistrée : vous entrez dans la salle blanche. 00-A relève les yeux vers vous.';
+    });
+
+    document.getElementById('choice-log').addEventListener('click', () => {
+      choiceResult.textContent = 'Décision enregistrée : le secteur fantôme indique 1 402 réveils effacés.';
+    });
+  <\/script>
+</body>
+</html>`;
+
+        /* ==================== UTILITAIRES STORAGE ==================== */
+        function loadJson(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (err) {
+                return fallback;
+            }
+        }
+
+        function saveJson(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (err) {
+                showToast('Stockage local indisponible.');
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[ch]);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(() => toast.classList.remove('show'), 2400);
+        }
+
+        function formatNow() {
+            const d = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        /* ==================== CHARGEMENT DES LIVRES ==================== */
+        const fileInput = document.getElementById('file-input');
+        const dropzone = document.getElementById('dropzone');
+        const frame = document.getElementById('book-frame');
+        const emptyPreview = document.getElementById('empty-preview');
+        const sourceBadge = document.getElementById('active-source-badge');
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (file) readLocalHtmlFile(file);
+        });
+
+        ['dragenter', 'dragover'].forEach(evtName => {
+            dropzone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.add('dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(evtName => {
+            dropzone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.remove('dragover');
+            });
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (file) readLocalHtmlFile(file);
+        });
+
+        function readLocalHtmlFile(file) {
+            if (!/\.html?$/i.test(file.name)) {
+                showToast('Veuillez sélectionner un fichier .html ou .htm.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                state.sourceType = 'srcdoc';
+                state.sourceLabel = `Fichier : ${file.name}`;
+                state.sourceHtml = String(ev.target.result || '');
+                state.sourceUrl = '';
+                frame.removeAttribute('src');
+                frame.srcdoc = state.sourceHtml;
+                document.getElementById('dropzone-text').textContent = file.name;
+                updatePreviewUI();
+                showToast(`Chargé : ${file.name}`);
+            };
+            reader.onerror = () => showToast('Impossible de lire le fichier local.');
+            reader.readAsText(file, 'utf-8');
+        }
+
+        function loadFromUrl() {
+            const rawUrl = (document.getElementById('url-input').value || '').trim();
+            if (!rawUrl) {
+                showToast('Collez une URL ou un chemin relatif (ex. gen0_tome1.html).');
+                return;
+            }
+            state.sourceType = 'url';
+            state.sourceLabel = `URL : ${rawUrl}`;
+            state.sourceUrl = rawUrl;
+            state.sourceHtml = '';
+            frame.removeAttribute('srcdoc');
+            frame.src = rawUrl;
+            updatePreviewUI();
+            showToast(`Chargement de ${rawUrl}`);
+        }
+
+        function loadDemoScenario() {
+            state.sourceType = 'demo';
+            state.sourceLabel = 'Démo : Gen 0 — Terminal 00-A';
+            state.sourceHtml = DEMO_SCENARIO_HTML;
+            state.sourceUrl = '';
+            frame.removeAttribute('src');
+            frame.srcdoc = DEMO_SCENARIO_HTML;
+            updatePreviewUI();
+            showToast('Scénario de test intégré chargé.');
+        }
+
+        function updatePreviewUI() {
+            emptyPreview.classList.add('hidden');
+            sourceBadge.textContent = state.sourceLabel;
+            sourceBadge.title = state.sourceLabel;
+            document.getElementById('fullscreen-title').textContent = `Plein écran — ${state.sourceLabel}`;
+        }
+
+        function reloadPreview() {
+            if (!state.sourceType) {
+                showToast('Aucune source chargée à recharger.');
+                return;
+            }
+            if (state.sourceType === 'url') {
+                frame.removeAttribute('srcdoc');
+                frame.src = state.sourceUrl;
+            } else {
+                frame.removeAttribute('src');
+                frame.srcdoc = '';
+                requestAnimationFrame(() => {
+                    frame.srcdoc = state.sourceHtml;
+                });
+            }
+            showToast('Lecteur rechargé.');
+        }
+
+        /* ==================== SIMULATION D'ÉCRAN & PLEIN ÉCRAN ==================== */
+        function setViewport(mode) {
+            state.viewport = mode;
+            const deviceFrame = document.getElementById('device-frame');
+            deviceFrame.classList.remove('tablet', 'mobile');
+            if (mode === 'tablet') deviceFrame.classList.add('tablet');
+            if (mode === 'mobile') deviceFrame.classList.add('mobile');
+
+            document.querySelectorAll('.viewport-btn').forEach(btn => {
+                btn.classList.toggle('btn-active', btn.dataset.mode === mode);
+            });
+        }
+
+        function toggleFullscreen() {
+            const shell = document.getElementById('preview-shell');
+            shell.classList.toggle('is-fullscreen');
+        }
+
+        function toggleQaPanel() {
+            const panel = document.getElementById('qa-panel');
+            const isCollapsed = panel.classList.toggle('collapsed');
+            saveJson(STORAGE_KEYS.panelOpen, !isCollapsed);
+        }
+
+        /* ==================== CHECKLIST QUALITÉ ==================== */
+        function renderChecklist() {
+            const container = document.getElementById('checklist-container');
+            let doneCount = 0;
+
+            container.innerHTML = CHECKLIST_ITEMS.map(item => {
+                const checked = !!state.checklist[item.id];
+                if (checked) doneCount++;
+                return `
+                    <label class="check-item ${checked ? 'checked' : ''}">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheckItem('${item.id}', this.checked)">
+                        <div>
+                            <div class="check-item-title">${escapeHtml(item.title)}</div>
+                            <div class="check-item-desc">${escapeHtml(item.desc)}</div>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+
+            const progress = `${doneCount}/${CHECKLIST_ITEMS.length}`;
+            document.getElementById('header-check-count').textContent = progress;
+            document.getElementById('panel-check-progress').textContent = progress;
+        }
+
+        function toggleCheckItem(id, checked) {
+            state.checklist[id] = checked;
+            saveJson(STORAGE_KEYS.checklist, state.checklist);
+            renderChecklist();
+        }
+
+        /* ==================== BLOC-NOTES DE BUGS ==================== */
+        function tagClass(tag) {
+            if (tag === 'UI/Mobile') return 'tag-UIMobile';
+            if (tag === 'Idée') return 'tag-Idee';
+            return `tag-${tag}`;
+        }
+
+        function renderNotes() {
+            const list = document.getElementById('note-list');
+            const count = state.notes.length;
+            document.getElementById('header-note-count').textContent = count;
+            document.getElementById('panel-note-count').textContent = count <= 1 ? `${count} note` : `${count} notes`;
+
+            if (!count) {
+                list.innerHTML = `<div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); text-align: center; padding: 0.9rem 0.5rem;">Aucune observation enregistrée.</div>`;
+                return;
+            }
+
+            list.innerHTML = state.notes.map(note => `
+                <article class="note-card">
+                    <div class="note-meta">
+                        <span>
+                            <span class="tag-badge ${tagClass(note.tag)}">${escapeHtml(note.tag)}</span>
+                            <span style="margin-left: 0.4rem;">${escapeHtml(note.timestamp)}</span>
+                        </span>
+                        <button type="button" class="note-delete" onclick="deleteNote('${note.id}')" title="Supprimer cette note">✕</button>
+                    </div>
+                    <div class="note-text">${escapeHtml(note.text)}</div>
+                </article>
+            `).join('');
+        }
+
+        function addNote(event) {
+            event.preventDefault();
+            const tag = document.getElementById('note-tag').value;
+            const textarea = document.getElementById('note-text');
+            const text = textarea.value.trim();
+            if (!text) return;
+
+            state.notes.unshift({
+                id: `n-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                tag,
+                text,
+                timestamp: formatNow()
+            });
+
+            saveJson(STORAGE_KEYS.notes, state.notes);
+            textarea.value = '';
+            renderNotes();
+            showToast('Note ajoutée au rapport.');
+        }
+
+        function deleteNote(id) {
+            state.notes = state.notes.filter(n => n.id !== id);
+            saveJson(STORAGE_KEYS.notes, state.notes);
+            renderNotes();
+        }
+
+        /* ==================== EXPORT DU RAPPORT (.MD / .TXT / COPIER) ==================== */
+        function buildReportText(format) {
+            const isMd = format === 'md';
+            const checkedCount = CHECKLIST_ITEMS.filter(i => state.checklist[i.id]).length;
+            const lines = [];
+
+            lines.push(isMd ? `# Rapport de bêta-test — Sector Zero Press` : `RAPPORT DE BÊTA-TEST — SECTOR ZERO PRESS`);
+            lines.push(`Date : ${formatNow()}`);
+            lines.push(`Œuvre / Source : ${state.sourceLabel}`);
+            lines.push(`Checklist : ${checkedCount}/${CHECKLIST_ITEMS.length} points validés`);
+            lines.push('');
+
+            lines.push(isMd ? `## Checklist qualité` : `CHECKLIST QUALITÉ`);
+            CHECKLIST_ITEMS.forEach(item => {
+                const ok = !!state.checklist[item.id];
+                lines.push(`${ok ? '[x]' : '[ ]'} ${item.title} — ${item.desc}`);
+            });
+            lines.push('');
+
+            lines.push(isMd ? `## Observations & Bugs (${state.notes.length})` : `OBSERVATIONS & BUGS (${state.notes.length})`);
+            if (!state.notes.length) {
+                lines.push('Aucune note enregistrée.');
+            } else {
+                state.notes.forEach(n => {
+                    lines.push(isMd
+                        ? `- **[${n.tag}]** _(${n.timestamp})_ : ${n.text}`
+                        : `- [${n.tag}] (${n.timestamp}) : ${n.text}`
+                    );
+                });
+            }
+
+            return lines.join('\n');
+        }
+
+        function copyReport() {
+            const text = buildReportText('md');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast('Rapport copié (format Markdown).'))
+                    .catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Rapport copié.');
+            } catch (err) {
+                showToast('Impossible de copier automatiquement.');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function downloadReport(ext) {
+            const content = buildReportText(ext);
+            const mime = ext === 'md' ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8';
+            const blob = new Blob([content], { type: mime });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `rapport-betatest-szp.${ext}`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+            showToast(`Rapport téléchargé (.${ext}).`);
+        }
+
+        /* ==================== RÉINITIALISATION LOCALSTORAGE ==================== */
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function confirmResetStorage() {
+            state.checklist = {};
+            state.notes = [];
+            try {
+                localStorage.removeItem(STORAGE_KEYS.checklist);
+                localStorage.removeItem(STORAGE_KEYS.notes);
+            } catch (err) {}
+            renderChecklist();
+            renderNotes();
+            if (state.sourceType) reloadPreview();
+            closeResetModal();
+            showToast('Données de test réinitialisées.');
+        }
+
+        /* ==================== INITIALISATION ==================== */
+        (function init() {
+            const savedPanelOpen = loadJson(STORAGE_KEYS.panelOpen, true);
+            if (!savedPanelOpen) {
+                document.getElementById('qa-panel').classList.add('collapsed');
+            }
+            renderChecklist();
+            renderNotes();
+        })();
+    </script>
+</body>
+</html>
